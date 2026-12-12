@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.HttpOverrides;
 using PlanningPoker.Api.Hubs;
 using PlanningPoker.Api.Services;
 
@@ -19,6 +20,14 @@ if (!string.IsNullOrWhiteSpace(azureSignalR))
 builder.Services.AddHostedService<RoomExpirationService>();
 
 var app = builder.Build();
+
+var forwardedHeaders = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+forwardedHeaders.KnownNetworks.Clear();
+forwardedHeaders.KnownProxies.Clear();
+app.UseForwardedHeaders(forwardedHeaders);
 
 if (!app.Environment.IsDevelopment())
 {

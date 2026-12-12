@@ -47,3 +47,19 @@ az deployment group create -g <resource-group> -f infra/main.bicep -p infra/main
 ```
 
 Then deploy the published API zip to the output web app (`webAppName`).
+
+## Deploy to Render (free demo)
+
+Uses Docker (API + SPA in one container). **Do not** set `Azure__SignalR__ConnectionString` on Render — in-process SignalR is used on a single instance.
+
+1. Push this repo to GitHub (e.g. `jasmeetsingh99/planningpoker`).
+2. In [Render](https://dashboard.render.com): open your **Project** → **Add new** → **Web Service**.
+3. Connect the GitHub repo, branch `main`, **Language: Docker**, Dockerfile path `./Dockerfile`.
+4. **Instance type:** Free (optional; service sleeps after ~15 min idle).
+5. **Environment variables:**
+   - `ASPNETCORE_ENVIRONMENT` = `Production`
+   - `ASPNETCORE_URLS` = `http://0.0.0.0:$PORT`
+6. Create the service and wait for the first build (often 5–10 minutes).
+7. Open the `*.onrender.com` URL, create a room, and test from a second browser.
+
+Alternatively: **Add new** → **Blueprint** and point at the repo root (uses [`render.yaml`](render.yaml)).

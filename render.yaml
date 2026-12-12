@@ -1,0 +1,13 @@
+# Optional Render Blueprint: Dashboard → New → Blueprint → connect repo with this file.
+services:
+  - type: web
+    name: planningpoker
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_URLS
+        value: http://0.0.0.0:$PORT
