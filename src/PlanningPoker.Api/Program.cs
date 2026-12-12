@@ -1,0 +1,40 @@
+using PlanningPoker.Api.Hubs;
+using PlanningPoker.Api.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddSingleton<IRoomStore, InMemoryRoomStore>();
+builder.Services.AddSingleton<ConnectionTracker>();
+builder.Services.AddSingleton<RoomNotifier>();
+builder.Services.AddScoped<RoomService>();
+
+var signalR = builder.Services.AddSignalR();
+var azureSignalR = builder.Configuration["Azure:SignalR:ConnectionString"];
+if (!string.IsNullOrWhiteSpace(azureSignalR))
+{
+    signalR.AddAzureSignalR(azureSignalR);
+}
+
+builder.Services.AddHostedService<RoomExpirationService>();
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Error");
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+app.MapControllers();
+app.MapHub<PlanningHub>("/hubs/planning");
+
+app.MapFallbackToFile("index.html");
+
+app.Run();
+
+public partial class Program;
