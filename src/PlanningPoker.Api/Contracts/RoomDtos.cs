@@ -18,7 +18,8 @@ public sealed record ParticipantDto(
     int ColorIndex,
     bool IsDealer,
     bool HasVoted,
-    int? CardValue);
+    int? CardValue,
+    bool IsPass);
 
 public sealed record AverageDto(bool HasVotes, string? DisplayValue, int VoteCount);
 
@@ -31,4 +32,5 @@ public sealed record RoomSnapshotDto(
     IReadOnlyList<ParticipantDto> Participants,
     AverageDto Average,
     int VotedCount,
-    int ParticipantCount);
+    int ParticipantCount,
+    DateTimeOffset? VotingTimerEndsAt);

@@ -10,4 +10,5 @@ public sealed class Room
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
     public DateTimeOffset LastActivityAt { get; set; } = DateTimeOffset.UtcNow;
     public CancellationTokenSource? DealerGraceCts { get; set; }
+    public DateTimeOffset? VotingTimerEndsAt { get; set; }
 }

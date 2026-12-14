@@ -44,6 +44,11 @@ public sealed class RoomService
     {
         var name = NormalizeDisplayName(displayName);
         var room = _store.CreateRoom(name, out var creator);
+        lock (room)
+        {
+            room.VotingTimerEndsAt = VotingTimer.Start();
+        }
+
         _store.Touch(room);
         return (room, creator);
     }
@@ -83,6 +88,17 @@ public sealed class RoomService
         lock (room)
         {
             participant.Card = value;
+            participant.IsPass = false;
+            _store.Touch(room);
+        }
+    }
+
+    public void SelectPass(Room room, Participant participant)
+    {
+        lock (room)
+        {
+            participant.Card = null;
+            participant.IsPass = true;
             _store.Touch(room);
         }
     }
@@ -106,8 +122,10 @@ public sealed class RoomService
             foreach (var p in room.Participants)
             {
                 p.Card = null;
+                p.IsPass = false;
             }
 
+            room.VotingTimerEndsAt = VotingTimer.Start();
             _store.Touch(room);
         }
     }

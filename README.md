@@ -1,6 +1,6 @@
 # Planning Poker
 
-Anonymous planning-poker sessions for Fibonacci estimation (1, 2, 3, 5, 8, 13, 20). ASP.NET Core SignalR backend, React client, Azure App Service + Azure SignalR Service for production.
+Anonymous planning-poker sessions for Fibonacci estimation (1, 2, 3, 5, 8), optional pass (coffee), and a 30-second voting timer. ASP.NET Core SignalR backend, React client, Azure App Service + Azure SignalR Service for production.
 
 ## Prerequisites
 

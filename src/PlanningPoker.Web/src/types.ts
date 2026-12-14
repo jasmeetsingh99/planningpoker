@@ -12,6 +12,7 @@ export interface ParticipantDto {
   isDealer: boolean
   hasVoted: boolean
   cardValue: number | null
+  isPass: boolean
 }
 
 export interface AverageDto {
@@ -30,6 +31,7 @@ export interface RoomSnapshotDto {
   average: AverageDto
   votedCount: number
   participantCount: number
+  votingTimerEndsAt: string | null
 }
 
 export interface JoinRoomResponse {
@@ -39,7 +41,7 @@ export interface JoinRoomResponse {
   isDealer: boolean
 }
 
-export const DECK_VALUES = [1, 2, 3, 5, 8, 13, 20] as const
+export const DECK_VALUES = [1, 2, 3, 5, 8] as const
 
 export const COLOR_PALETTE = [
   '#2563eb',

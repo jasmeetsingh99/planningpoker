@@ -41,6 +41,10 @@ export async function selectCard(
   await connection.invoke('SelectCard', value)
 }
 
+export async function selectPass(connection: HubConnection): Promise<void> {
+  await connection.invoke('SelectPass')
+}
+
 export async function reveal(connection: HubConnection): Promise<void> {
   await connection.invoke('Reveal')
 }

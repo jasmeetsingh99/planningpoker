@@ -75,6 +75,24 @@ public sealed class PlanningHub : Hub<IPlanningClient>
         }
     }
 
+    public async Task SelectPass()
+    {
+        if (!TryGetParticipant(out var room, out var participant))
+        {
+            return;
+        }
+
+        try
+        {
+            _rooms.SelectPass(room!, participant!);
+            await _notifier.BroadcastRoomState(room!);
+        }
+        catch (RoomException ex)
+        {
+            await Clients.Caller.ReceiveError(ex.Message);
+        }
+    }
+
     public async Task Reveal()
     {
         if (!TryGetParticipant(out var room, out var participant))

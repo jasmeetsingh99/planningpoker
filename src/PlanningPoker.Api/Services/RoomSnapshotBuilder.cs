@@ -18,15 +18,18 @@ public static class RoomSnapshotBuilder
         var participants = room.Participants.Select(p =>
         {
             var isSelf = p.Id == viewerParticipantId;
-            var hasVoted = p.Card.HasValue;
+            var hasVoted = p.HasVoted;
             int? cardValue = null;
+            var isPass = false;
             if (room.Phase == RoundPhase.Revealed)
             {
                 cardValue = p.Card;
+                isPass = p.IsPass;
             }
             else if (isSelf)
             {
                 cardValue = p.Card;
+                isPass = p.IsPass;
             }
 
             return new ParticipantDto(
@@ -35,10 +38,11 @@ public static class RoomSnapshotBuilder
                 p.ColorIndex,
                 p.Id == room.DealerId,
                 hasVoted,
-                cardValue);
+                cardValue,
+                isPass);
         }).ToList();
 
-        var votedCount = room.Participants.Count(p => p.Card.HasValue);
+        var votedCount = room.Participants.Count(p => p.HasVoted);
 
         return new RoomSnapshotDto(
             room.Code,
@@ -49,6 +53,7 @@ public static class RoomSnapshotBuilder
             participants,
             averageDto,
             votedCount,
-            room.Participants.Count);
+            room.Participants.Count,
+            room.VotingTimerEndsAt);
     }
 }

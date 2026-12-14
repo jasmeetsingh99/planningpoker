@@ -66,4 +66,32 @@ public class RoomSnapshotBuilderTests
         Assert.Equal(1, snapshot.Average.VoteCount);
         Assert.Null(snapshot.Participants.First(p => p.DisplayName == "B").CardValue);
     }
+
+    [Fact]
+    public void Build_Revealed_PassDoesNotAffectAverage()
+    {
+        var id = Guid.NewGuid();
+        var room = new Room { Code = "TESTCODE", DealerId = id, Phase = RoundPhase.Revealed };
+        room.Participants.Add(new Participant
+        {
+            Id = id,
+            DisplayName = "A",
+            Token = "t",
+            ColorIndex = 0,
+            Card = 5
+        });
+        room.Participants.Add(new Participant
+        {
+            Id = Guid.NewGuid(),
+            DisplayName = "Pass",
+            Token = "t2",
+            ColorIndex = 1,
+            IsPass = true
+        });
+
+        var snapshot = RoomSnapshotBuilder.Build(room, id);
+        Assert.Equal("5", snapshot.Average.DisplayValue);
+        Assert.Equal(1, snapshot.Average.VoteCount);
+        Assert.True(snapshot.Participants.First(p => p.DisplayName == "Pass").IsPass);
+    }
 }

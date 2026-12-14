@@ -65,6 +65,7 @@ export function HomePage() {
             placeholder="Your name"
             maxLength={50}
             autoComplete="nickname"
+            autoFocus
             required
           />
         </label>

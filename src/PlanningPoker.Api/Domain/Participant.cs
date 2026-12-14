@@ -7,6 +7,9 @@ public sealed class Participant
     public required string Token { get; init; }
     public int ColorIndex { get; set; }
     public int? Card { get; set; }
+    public bool IsPass { get; set; }
     public int ConnectionCount { get; set; }
+
+    public bool HasVoted => Card.HasValue || IsPass;
     public DateTimeOffset? DisconnectedAt { get; set; }
 }

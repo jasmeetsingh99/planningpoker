@@ -52,8 +52,8 @@ public class RoomServiceTests
         var (_, participant) = _service.CreateRoom("Voter");
         var room = GetRoomFor(participant);
         _service.SelectCard(room, participant, 3);
-        _service.SelectCard(room, participant, 13);
-        Assert.Equal(13, participant.Card);
+        _service.SelectCard(room, participant, 8);
+        Assert.Equal(8, participant.Card);
     }
 
     private Room GetRoomFor(Participant participant)

@@ -3,12 +3,14 @@ import { Link, useParams } from 'react-router-dom'
 import { CardDock } from '../components/CardDock'
 import { DealerControls } from '../components/DealerControls'
 import { ParticipantSeat } from '../components/ParticipantSeat'
+import { VotingTimer } from '../components/VotingTimer'
 import { joinRoom } from '../api/rooms'
 import {
   createPlanningConnection,
   newRound,
   reveal,
   selectCard,
+  selectPass,
   setStory,
   startConnection,
 } from '../signalr/planningHub'
@@ -33,10 +35,10 @@ export function RoomPage() {
 
   const selfId = snapshot?.selfParticipantId
 
-  const myCard = useMemo(() => {
-    if (!snapshot || !selfId) return null
+  const mySelection = useMemo(() => {
+    if (!snapshot || !selfId) return { card: null as number | null, pass: false }
     const me = snapshot.participants.find((p) => p.id === selfId)
-    return me?.cardValue ?? null
+    return { card: me?.cardValue ?? null, pass: me?.isPass ?? false }
   }, [snapshot, selfId])
 
   const connect = useCallback(async (token: string) => {
@@ -98,6 +100,15 @@ export function RoomPage() {
     }
   }
 
+  async function handleSelectPass() {
+    if (!connection) return
+    try {
+      await selectPass(connection)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Pass failed.')
+    }
+  }
+
   async function handleReveal() {
     if (!connection) return
     await reveal(connection)
@@ -153,6 +164,7 @@ export function RoomPage() {
               value={joinName}
               onChange={(e) => setJoinName(e.target.value)}
               maxLength={50}
+              autoFocus
               required
             />
           </label>
@@ -168,6 +180,10 @@ export function RoomPage() {
             <span>
               {snapshot.votedCount} of {snapshot.participantCount} voted
             </span>
+            <VotingTimer
+              phase={snapshot.phase}
+              votingTimerEndsAt={snapshot.votingTimerEndsAt}
+            />
             {snapshot.phase === RoundPhase.Revealed && (
               <span className="average">
                 {snapshot.average.hasVotes ? (
@@ -209,7 +225,12 @@ export function RoomPage() {
             ))}
           </div>
 
-          <CardDock selected={myCard} onSelect={(v) => void handleSelect(v)} />
+          <CardDock
+            selected={mySelection.card}
+            passSelected={mySelection.pass}
+            onSelect={(v) => void handleSelect(v)}
+            onSelectPass={() => void handleSelectPass()}
+          />
         </>
       )}
 

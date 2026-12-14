@@ -312,3 +312,29 @@ input {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.deck-card.pass-card {
+  font-size: 1.5rem;
+}
+
+.deck-card.pass-card.selected {
+  border-color: #78350f;
+  background: #fef3c7;
+  box-shadow: 0 0 0 3px rgba(120, 53, 15, 0.2);
+}
+
+.card-slot.pass {
+  background: #fef3c7;
+  border: 2px solid #d97706;
+  color: #78350f;
+}
+
+.voting-timer {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.voting-timer.expired {
+  color: #64748b;
+  font-weight: 500;
+}

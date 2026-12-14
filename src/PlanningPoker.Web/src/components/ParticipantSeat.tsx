@@ -17,10 +17,14 @@ export function ParticipantSeat({ participant, phase, isSelf }: Props) {
     .join('')
 
   const revealed = phase === RoundPhase.Revealed
+  const showPass = participant.isPass && (revealed || isSelf)
   let cardLabel = 'Waiting'
   let cardClass = 'card-slot empty'
 
-  if (revealed) {
+  if (showPass) {
+    cardLabel = '☕'
+    cardClass = revealed ? 'card-slot pass revealed' : 'card-slot pass self-voted'
+  } else if (revealed) {
     if (participant.cardValue != null) {
       cardLabel = String(participant.cardValue)
       cardClass = 'card-slot revealed'
