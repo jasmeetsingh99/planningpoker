@@ -7,9 +7,14 @@ param location string = resourceGroup().location
 @description('App Service plan SKU (B1 recommended for small teams).')
 param appServicePlanSku string = 'B1'
 
+@description('Optional custom hostname for SignalR CORS (e.g. https://poker.contoso.com). Leave empty to use the default azurewebsites.net host.')
+param customAppOrigin string = ''
+
 var appServicePlanName = 'asp-${baseName}'
 var webAppName = 'app-${baseName}'
 var signalRName = 'sigr-${baseName}'
+var defaultAppOrigin = 'https://${webAppName}.azurewebsites.net'
+var signalRCorsOrigin = empty(customAppOrigin) ? defaultAppOrigin : customAppOrigin
 
 resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
   name: appServicePlanName
@@ -42,7 +47,7 @@ resource signalR 'Microsoft.SignalRService/signalR@2024-03-01' = {
     ]
     cors: {
       allowedOrigins: [
-        '*'
+        signalRCorsOrigin
       ]
     }
   }
@@ -61,6 +66,7 @@ resource web 'Microsoft.Web/sites@2023-12-01' = {
       linuxFxVersion: 'DOTNETCORE|8.0'
       alwaysOn: true
       webSocketsEnabled: true
+      healthCheckPath: '/health'
       appSettings: [
         {
           name: 'ASPNETCORE_ENVIRONMENT'
@@ -78,3 +84,5 @@ resource web 'Microsoft.Web/sites@2023-12-01' = {
 output webAppName string = web.name
 output webAppHostName string = web.properties.defaultHostName
 output signalRName string = signalR.name
+output appServicePlanName string = plan.name
+output signalRCorsOrigin string = signalRCorsOrigin

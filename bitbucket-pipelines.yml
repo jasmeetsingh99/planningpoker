@@ -1,0 +1,57 @@
+# Bitbucket Pipelines → Azure Linux App Service (zip deploy)
+#
+# Repository variables (Settings → Repository variables), secured where noted:
+#   AZURE_APP_ID          — service principal app id
+#   AZURE_PASSWORD        — service principal secret (secured)
+#   AZURE_TENANT_ID       — Entra tenant id
+#   AZURE_RESOURCE_GROUP  — e.g. rg-planning-poker-dev
+#   AZURE_WEBAPP_NAME     — e.g. app-planningpoker-dev-scus-01
+#
+# Optional: run only the build step on PRs; deploy only on main.
+
+image: mcr.microsoft.com/dotnet/sdk:8.0
+
+pipelines:
+  default:
+    - step:
+        name: Build and test
+        caches:
+          - dotnetcore
+        script:
+          - apt-get update && apt-get install -y curl ca-certificates gnupg
+          - curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+          - apt-get install -y nodejs
+          - dotnet restore PlanningPoker.sln
+          - dotnet test PlanningPoker.sln --no-restore -c Release
+          - dotnet publish src/PlanningPoker.Api/PlanningPoker.Api.csproj -c Release -o publish
+        artifacts:
+          - publish/**
+
+  branches:
+    main:
+      - step:
+          name: Build and test
+          caches:
+            - dotnetcore
+          script:
+            - apt-get update && apt-get install -y curl ca-certificates gnupg zip
+            - curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+            - apt-get install -y nodejs
+            - dotnet restore PlanningPoker.sln
+            - dotnet test PlanningPoker.sln --no-restore -c Release
+            - dotnet publish src/PlanningPoker.Api/PlanningPoker.Api.csproj -c Release -o publish
+            - cd publish && zip -r ../site.zip .
+          artifacts:
+            - site.zip
+      - step:
+          name: Deploy to Azure App Service
+          deployment: production
+          script:
+            - pipe: microsoft/azure-web-apps-deploy:1.0.5
+              variables:
+                AZURE_APP_ID: $AZURE_APP_ID
+                AZURE_PASSWORD: $AZURE_PASSWORD
+                AZURE_TENANT_ID: $AZURE_TENANT_ID
+                AZURE_RESOURCE_GROUP: $AZURE_RESOURCE_GROUP
+                AZURE_APP_NAME: $AZURE_WEBAPP_NAME
+                ZIP_FILE: site.zip

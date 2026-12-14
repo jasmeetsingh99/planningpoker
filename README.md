@@ -40,13 +40,18 @@ dotnet publish src/PlanningPoker.Api -c Release
 
 Deploy the publish output to Linux App Service (.NET 8). Set `Azure__SignalR__ConnectionString` to your Azure SignalR Service connection string.
 
-## Azure infrastructure
+## Azure (production)
 
-```bash
-az deployment group create -g <resource-group> -f infra/main.bicep -p infra/main.parameters.json
+See **[infra/AZURE.md](infra/AZURE.md)** for Bicep, existing App Service plans, health checks, SignalR CORS, and Bitbucket Pipelines variables.
+
+Quick local artifact for manual deploy:
+
+```powershell
+./scripts/build-azure-artifact.ps1
+az webapp deploy --resource-group <rg> --name <webapp> --src-path ./site.zip --type zip
 ```
 
-Then deploy the published API zip to the output web app (`webAppName`).
+**SRS / Bitbucket:** enable Pipelines and set `AZURE_*` repository variables (see `bitbucket-pipelines.yml`).
 
 ## Deploy to Render (free demo)
 
