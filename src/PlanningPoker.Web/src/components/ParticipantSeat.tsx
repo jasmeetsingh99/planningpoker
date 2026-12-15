@@ -5,9 +5,17 @@ interface Props {
   participant: ParticipantDto
   phase: number
   isSelf: boolean
+  showKick?: boolean
+  onKick?: () => void
 }
 
-export function ParticipantSeat({ participant, phase, isSelf }: Props) {
+export function ParticipantSeat({
+  participant,
+  phase,
+  isSelf,
+  showKick,
+  onKick,
+}: Props) {
   const color = COLOR_PALETTE[participant.colorIndex % COLOR_PALETTE.length]
   const initials = participant.displayName
     .split(/\s+/)
@@ -62,6 +70,16 @@ export function ParticipantSeat({ participant, phase, isSelf }: Props) {
       <div className={cardClass} aria-label={`Vote: ${cardLabel}`}>
         <span className="card-label">{cardLabel}</span>
       </div>
+      {showKick && onKick && (
+        <button
+          type="button"
+          className="btn kick-btn"
+          onClick={onKick}
+          aria-label={`Remove ${participant.displayName} from the room`}
+        >
+          Remove
+        </button>
+      )}
     </article>
   )
 }

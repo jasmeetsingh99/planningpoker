@@ -130,6 +130,49 @@ public sealed class RoomService
         }
     }
 
+    public void RestartVotingTimer(Room room, Participant actor)
+    {
+        lock (room)
+        {
+            EnsureDealer(room, actor);
+            if (room.Phase != RoundPhase.Voting)
+            {
+                throw new RoomException("The timer can only be restarted while voting is in progress.");
+            }
+
+            room.VotingTimerEndsAt = VotingTimer.Start();
+            _store.Touch(room);
+        }
+    }
+
+    public Participant KickParticipant(Room room, Participant actor, Guid targetParticipantId)
+    {
+        lock (room)
+        {
+            EnsureDealer(room, actor);
+            if (targetParticipantId == room.DealerId)
+            {
+                throw new RoomException("The dealer cannot be removed.");
+            }
+
+            if (targetParticipantId == actor.Id)
+            {
+                throw new RoomException("You cannot remove yourself.");
+            }
+
+            var target = room.Participants.FirstOrDefault(p => p.Id == targetParticipantId);
+            if (target is null)
+            {
+                throw new RoomException("Participant not found.");
+            }
+
+            room.Participants.Remove(target);
+            _store.UnregisterParticipant(target);
+            _store.Touch(room);
+            return target;
+        }
+    }
+
     public void SetStory(Room room, Participant actor, string storyTitle)
     {
         lock (room)

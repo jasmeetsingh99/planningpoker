@@ -1,9 +1,11 @@
 interface Props {
   storyTitle: string
+  votingPhase: boolean
   onStoryChange: (value: string) => void
   onStoryCommit: () => void
   onReveal: () => void
   onNewRound: () => void
+  onRestartTimer: () => void
   revealDisabled?: boolean
 }
 
@@ -13,7 +15,9 @@ export function DealerControls({
   onStoryCommit,
   onReveal,
   onNewRound,
+  onRestartTimer,
   revealDisabled,
+  votingPhase,
 }: Props) {
   return (
     <div className="dealer-controls">
@@ -36,6 +40,11 @@ export function DealerControls({
         <button type="button" className="btn secondary" onClick={onNewRound}>
           New round
         </button>
+        {votingPhase && (
+          <button type="button" className="btn secondary" onClick={onRestartTimer}>
+            Restart timer
+          </button>
+        )}
       </div>
     </div>
   )

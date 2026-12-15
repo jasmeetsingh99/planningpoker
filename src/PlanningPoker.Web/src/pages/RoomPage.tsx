@@ -7,7 +7,9 @@ import { VotingTimer } from '../components/VotingTimer'
 import { joinRoom } from '../api/rooms'
 import {
   createPlanningConnection,
+  kickParticipant,
   newRound,
+  restartTimer,
   reveal,
   selectCard,
   selectPass,
@@ -15,6 +17,7 @@ import {
   startConnection,
 } from '../signalr/planningHub'
 import {
+  clearParticipantSession,
   getLastDisplayName,
   getParticipantToken,
   saveSession,
@@ -41,25 +44,41 @@ export function RoomPage() {
     return { card: me?.cardValue ?? null, pass: me?.isPass ?? false }
   }, [snapshot, selfId])
 
-  const connect = useCallback(async (token: string) => {
-    if (!roomCode) return
+  const handleKicked = useCallback(
+    async (message: string, hub: HubConnection) => {
+      clearParticipantSession(roomCode)
+      setSnapshot(null)
+      setNeedsJoin(true)
+      setError(message)
+      await hub.stop()
+      setConnection(null)
+    },
+    [roomCode],
+  )
 
-    const hub = createPlanningConnection(
-      token,
-      (state) => {
-        setSnapshot(state)
-        setStoryDraft(state.storyTitle)
-      },
-      (message) => setError(message),
-    )
+  const connect = useCallback(
+    async (token: string) => {
+      if (!roomCode) return
 
-    try {
-      await startConnection(hub)
-      setConnection(hub)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not connect.')
-    }
-  }, [roomCode])
+      const hub = createPlanningConnection(
+        token,
+        (state) => {
+          setSnapshot(state)
+          setStoryDraft(state.storyTitle)
+        },
+        (message) => setError(message),
+        (message) => void handleKicked(message, hub),
+      )
+
+      try {
+        await startConnection(hub)
+        setConnection(hub)
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Could not connect.')
+      }
+    },
+    [roomCode, handleKicked],
+  )
 
   useEffect(() => {
     const token = getParticipantToken(roomCode)
@@ -117,6 +136,24 @@ export function RoomPage() {
   async function handleNewRound() {
     if (!connection) return
     await newRound(connection)
+  }
+
+  async function handleRestartTimer() {
+    if (!connection) return
+    try {
+      await restartTimer(connection)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not restart timer.')
+    }
+  }
+
+  async function handleKick(targetId: string) {
+    if (!connection) return
+    try {
+      await kickParticipant(connection, targetId)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not remove participant.')
+    }
   }
 
   async function handleStoryCommit() {
@@ -207,10 +244,12 @@ export function RoomPage() {
           {snapshot.isDealer && (
             <DealerControls
               storyTitle={storyDraft}
+              votingPhase={snapshot.phase === RoundPhase.Voting}
               onStoryChange={setStoryDraft}
               onStoryCommit={() => void handleStoryCommit()}
               onReveal={() => void handleReveal()}
               onNewRound={() => void handleNewRound()}
+              onRestartTimer={() => void handleRestartTimer()}
             />
           )}
 
@@ -221,6 +260,8 @@ export function RoomPage() {
                 participant={p}
                 phase={snapshot.phase}
                 isSelf={p.id === snapshot.selfParticipantId}
+                showKick={snapshot.isDealer && !p.isDealer}
+                onKick={() => void handleKick(p.id)}
               />
             ))}
           </div>

@@ -14,6 +14,10 @@ export function getParticipantToken(roomCode: string): string | null {
   return sessionStorage.getItem(tokenKey(roomCode))
 }
 
+export function clearParticipantSession(roomCode: string): void {
+  sessionStorage.removeItem(tokenKey(roomCode))
+}
+
 export function getDisplayName(roomCode: string): string | null {
   return sessionStorage.getItem(nameKey(roomCode))
 }

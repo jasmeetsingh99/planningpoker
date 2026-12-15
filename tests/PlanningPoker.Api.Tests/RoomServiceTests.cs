@@ -47,6 +47,40 @@ public class RoomServiceTests
     }
 
     [Fact]
+    public void RestartVotingTimer_KeepsVotes()
+    {
+        var (_, dealer) = _service.CreateRoom("Dealer");
+        var room = GetRoomFor(dealer);
+        var (_, member) = _service.JoinRoom(room.Code, "Member");
+        _service.SelectCard(room, dealer, 5);
+        _service.SelectCard(room, member, 8);
+        var endsBefore = room.VotingTimerEndsAt;
+        Thread.Sleep(50);
+        _service.RestartVotingTimer(room, dealer);
+        Assert.Equal(5, dealer.Card);
+        Assert.Equal(8, member.Card);
+        Assert.True(room.VotingTimerEndsAt > endsBefore);
+    }
+
+    [Fact]
+    public void KickParticipant_RemovesMember()
+    {
+        var (_, dealer) = _service.CreateRoom("Dealer");
+        var room = GetRoomFor(dealer);
+        var (_, member) = _service.JoinRoom(room.Code, "Member");
+        _service.KickParticipant(room, dealer, member.Id);
+        Assert.DoesNotContain(member, room.Participants);
+    }
+
+    [Fact]
+    public void KickParticipant_CannotRemoveDealer()
+    {
+        var (_, dealer) = _service.CreateRoom("Dealer");
+        var room = GetRoomFor(dealer);
+        Assert.Throws<RoomException>(() => _service.KickParticipant(room, dealer, dealer.Id));
+    }
+
+    [Fact]
     public void SelectCard_ReplacesPreviousVote()
     {
         var (_, participant) = _service.CreateRoom("Voter");

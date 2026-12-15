@@ -147,6 +147,50 @@ public sealed class PlanningHub : Hub<IPlanningClient>
         }
     }
 
+    public async Task RestartTimer()
+    {
+        if (!TryGetParticipant(out var room, out var participant))
+        {
+            return;
+        }
+
+        try
+        {
+            _rooms.RestartVotingTimer(room!, participant!);
+            await _notifier.BroadcastRoomState(room!);
+        }
+        catch (RoomException ex)
+        {
+            await Clients.Caller.ReceiveError(ex.Message);
+        }
+    }
+
+    public async Task KickParticipant(Guid participantId)
+    {
+        if (!TryGetParticipant(out var room, out var participant))
+        {
+            return;
+        }
+
+        try
+        {
+            _rooms.KickParticipant(room!, participant!, participantId);
+            var connectionIds = _connections.GetConnectionIdsForParticipant(room!.Code, participantId);
+            foreach (var connectionId in connectionIds)
+            {
+                await Clients.Client(connectionId).ReceiveKicked("You were removed from the room by the dealer.");
+                _connections.Remove(connectionId);
+            }
+
+            await _notifier.BroadcastRoomState(room);
+            _rooms.MaybeRemoveEmptyRoom(room);
+        }
+        catch (RoomException ex)
+        {
+            await Clients.Caller.ReceiveError(ex.Message);
+        }
+    }
+
     private bool TryGetParticipant(out Room? room, out Participant? participant)
     {
         room = null;

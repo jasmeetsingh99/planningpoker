@@ -10,6 +10,7 @@ export function createPlanningConnection(
   participantToken: string,
   onState: (snapshot: RoomSnapshotDto) => void,
   onError: (message: string) => void,
+  onKicked?: (message: string) => void,
 ): HubConnection {
   const connection = new HubConnectionBuilder()
     .withUrl('/hubs/planning', {
@@ -21,6 +22,9 @@ export function createPlanningConnection(
 
   connection.on('ReceiveState', onState)
   connection.on('ReceiveError', onError)
+  if (onKicked) {
+    connection.on('ReceiveKicked', onKicked)
+  }
 
   return connection
 }
@@ -58,4 +62,15 @@ export async function setStory(
   storyTitle: string,
 ): Promise<void> {
   await connection.invoke('SetStory', storyTitle)
+}
+
+export async function restartTimer(connection: HubConnection): Promise<void> {
+  await connection.invoke('RestartTimer')
+}
+
+export async function kickParticipant(
+  connection: HubConnection,
+  participantId: string,
+): Promise<void> {
+  await connection.invoke('KickParticipant', participantId)
 }

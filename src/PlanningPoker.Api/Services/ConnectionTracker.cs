@@ -48,4 +48,18 @@ public sealed class ConnectionTracker
 
         return [];
     }
+
+    public IReadOnlyList<string> GetConnectionIdsForParticipant(string roomCode, Guid participantId)
+    {
+        if (!_roomConnections.TryGetValue(roomCode, out var roomSet))
+        {
+            return [];
+        }
+
+        return roomSet.Keys
+            .Where(id => _byConnection.TryGetValue(id, out var entry) &&
+                         entry.RoomCode.Equals(roomCode, StringComparison.OrdinalIgnoreCase) &&
+                         entry.ParticipantId == participantId)
+            .ToList();
+    }
 }
